@@ -20,7 +20,7 @@ dependencies {
     api('com.fasterxml.jackson.core:jackson-databind:2.23.0')
     api('com.fasterxml.jackson.dataformat:jackson-dataformat-xml:2.23.0')
     api('com.squareup.okhttp3:okhttp:5.5.1')
-    api('io.netty:netty-all:4.2.21Final')
+    api('io.netty:netty-all:4.2.21.Final')
     api('net.lingala.zip4j:zip4j:2.11.6')
     implementation('com.mysql:mysql-connector-j:26.10.0')
     implementation('org.brotli:dec:0.1.2')
