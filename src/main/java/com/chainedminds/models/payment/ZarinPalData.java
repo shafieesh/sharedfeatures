@@ -2,8 +2,10 @@ package com.chainedminds.models.payment;
 
 public class ZarinPalData {
 
+    public ZarinPalData data;
+
     public int Status;
-    public String Authority;
+    public String authority;
 
     public String merchant_id;
     public Integer amount;

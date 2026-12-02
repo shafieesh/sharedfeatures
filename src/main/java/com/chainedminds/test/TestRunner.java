@@ -22,7 +22,7 @@ class TestRunner {
 
         _IPGTransactionData transaction = new _IPGTransactionData();
 
-        _IPGPayment.generateZarinPalPaymentLink("ee43f773-f0a9-4638-828d-dfcc6bf861cf", 1000, "https://www.zarinpal.com", transaction);
+        _IPGPayment.generateZarinPalPaymentLink("ee43f773-f0a9-4638-828d-dfcc6bf861cf", 15000, "https://www.zarinpal.com", transaction);
 
         System.out.println(Json.getString(transaction));
     }

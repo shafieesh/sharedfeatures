@@ -6,12 +6,10 @@ import com.chainedminds._Config;
 import com.chainedminds._R;
 import com.chainedminds.api._API;
 import com.chainedminds.models._ProductData;
-import com.chainedminds.models.notification.FirebaseResponseData;
 import com.chainedminds.models.payment.PasargadData;
 import com.chainedminds.models.payment.ZarinPalData;
 import com.chainedminds.models.payment._IPGTransactionData;
 import com.chainedminds.utilities.DynamicConfig;
-import com.chainedminds.utilities.Messages;
 import com.chainedminds.utilities.Utilities;
 import com.chainedminds.utilities.database.QueryCallback;
 import com.chainedminds.utilities.json.Json;
@@ -377,7 +375,7 @@ public class _IPGPayment<IPGTransactionData extends _IPGTransactionData,
 
         ZarinPalData zarinPal = new ZarinPalData();
         zarinPal.merchant_id = DynamicConfig.getMap("ZarinPal-MerchantID", transaction.appName);
-        zarinPal.Authority = transaction.arbitraryData.get("Authority");
+        zarinPal.authority = transaction.arbitraryData.get("Authority");
         zarinPal.amount = transaction.amount;
 
         String jsonRequest = Json.getString(zarinPal);
@@ -649,9 +647,9 @@ public class _IPGPayment<IPGTransactionData extends _IPGTransactionData,
                 if (data != null) {
 
                     transaction.gateway = "ZarinPal";
-                    transaction.paymentLink = "https://www.zarinpal.com/pg/StartPay/" + data.Authority + "/ZarinGate";
+                    transaction.paymentLink = "https://payment.zarinpal.com/pg/StartPay/" + data.data.authority;
                     transaction.arbitraryData = new HashMap<>();
-                    transaction.arbitraryData.put(FIELD_ZARINPAL_AUTHORITY, data.Authority);
+                    transaction.arbitraryData.put(FIELD_ZARINPAL_AUTHORITY, data.data.authority);
                 }
             }
         });
