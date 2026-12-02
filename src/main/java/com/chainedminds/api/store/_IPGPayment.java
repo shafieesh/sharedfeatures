@@ -4,19 +4,26 @@ import com.chainedminds._Classes;
 import com.chainedminds._Codes;
 import com.chainedminds._Config;
 import com.chainedminds._R;
+import com.chainedminds.api._API;
 import com.chainedminds.models._ProductData;
+import com.chainedminds.models.notification.FirebaseResponseData;
 import com.chainedminds.models.payment.PasargadData;
 import com.chainedminds.models.payment.ZarinPalData;
 import com.chainedminds.models.payment._IPGTransactionData;
 import com.chainedminds.utilities.DynamicConfig;
+import com.chainedminds.utilities.Messages;
 import com.chainedminds.utilities.Utilities;
 import com.chainedminds.utilities.database.QueryCallback;
 import com.chainedminds.utilities.json.Json;
+import okhttp3.MediaType;
+import okhttp3.Request;
+import okhttp3.RequestBody;
 
 import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.Timestamp;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -117,7 +124,7 @@ public class _IPGPayment<IPGTransactionData extends _IPGTransactionData,
         }
 
         return data;
-    }*/
+    }
 
     public _IPGTransactionData prepareOrderPayment(IPGTransactionData ipgTransaction) {
 
@@ -173,7 +180,7 @@ public class _IPGPayment<IPGTransactionData extends _IPGTransactionData,
         return null;
     }
 
-    /*public Data verifyPayment(Data data) {
+    public Data verifyPayment(Data data) {
 
         System.out.println(JsonHelper.getString(data));
 
@@ -273,9 +280,9 @@ public class _IPGPayment<IPGTransactionData extends _IPGTransactionData,
         System.out.println(JsonHelper.getString(data));
 
         return data;
-    }*/
+    }
 
-    /*public Data verifyOrderPayment(Data data) {
+    public Data verifyOrderPayment(Data data) {
 
         System.out.println(JsonHelper.getString(data));
 
@@ -369,9 +376,9 @@ public class _IPGPayment<IPGTransactionData extends _IPGTransactionData,
         String url = "https://www.zarinpal.com/pg/rest/WebGate/PaymentVerification.json";
 
         ZarinPalData zarinPal = new ZarinPalData();
-        zarinPal.MerchantID = DynamicConfig.getMap("ZarinPal-MerchantID", transaction.appName);
+        zarinPal.merchant_id = DynamicConfig.getMap("ZarinPal-MerchantID", transaction.appName);
         zarinPal.Authority = transaction.arbitraryData.get("Authority");
-        zarinPal.Amount = transaction.amount;
+        zarinPal.amount = transaction.amount;
 
         String jsonRequest = Json.getString(zarinPal);
 
@@ -498,7 +505,7 @@ public class _IPGPayment<IPGTransactionData extends _IPGTransactionData,
         return paymentVerification.get();
     }
 
-    public _IPGTransactionData generatePaymentLink(String appName, _IPGTransactionData transaction) {
+    /*public _IPGTransactionData generatePaymentLink(String appName, _IPGTransactionData transaction) {
 
         if ("CafeGame".equals(appName)) {
 
@@ -525,7 +532,7 @@ public class _IPGPayment<IPGTransactionData extends _IPGTransactionData,
         }
 
         return transaction;
-    }
+    }*/
 
     public _IPGTransactionData generatePasargadPaymentLink(_IPGTransactionData transaction) {
 
@@ -596,37 +603,55 @@ public class _IPGPayment<IPGTransactionData extends _IPGTransactionData,
         return transaction;
     }
 
-    public static _IPGTransactionData generateZarinPalPaymentLink(_IPGTransactionData transaction) {
+    public static _IPGTransactionData generateZarinPalPaymentLink(String merchantID,  Integer amount, String redirectAddress, _IPGTransactionData transaction) {
 
-        String url = "https://www.zarinpal.com/pg/rest/WebGate/PaymentRequest.json";
+        String url = "https://payment.zarinpal.com/pg/v4/payment/request.json";
 
         ZarinPalData zarinPal = new ZarinPalData();
-        zarinPal.MerchantID = DynamicConfig.getMap("ZarinPal-MerchantID", transaction.appName);
-        zarinPal.Amount = transaction.amount;
-        zarinPal.Description = "خرید درون برنامه\u200Cای";
-        zarinPal.CallbackURL = transaction.redirectAddress;
+        zarinPal.merchant_id = merchantID;
+        zarinPal.amount = amount;
+        zarinPal.description = "خرید درون برنامه\u200Cای";
+        zarinPal.callback_url = redirectAddress;
 
-        String jsonRequest = Json.getString(zarinPal);
+        String requestJson = Json.getString(zarinPal);
 
-        System.out.println("Request : " + jsonRequest);
+        MediaType mediaType = MediaType.parse("application/json; charset=utf-8");
 
-        Map<String, String> headers = new HashMap<>();
-        headers.put("Content-Type", "application/json");
+        RequestBody requestBody = RequestBody.create(requestJson, mediaType);
 
-        Utilities.openConnection(url, headers, "POST", jsonRequest, (responseCode, receivedMessage) -> {
+        System.out.println("Request : " + requestJson);
 
-            System.out.println("Response : " + responseCode + " : " + receivedMessage);
+        Request.Builder builder = new Request.Builder();
+        builder.addHeader("content-type", "application/json");
+        builder.addHeader("accept", "application/json");
+        builder.url(url);
+        builder.post(requestBody);
 
-            if (responseCode == 200) {
+        _API.instance().call(builder, false, new _API.ApiCallback() {
+            @Override
+            public void onError(String error, String message) {
 
-                ZarinPalData response = Json.getObject(receivedMessage, ZarinPalData.class);
+                System.err.println(error + " : " + message);
+            }
 
-                if (response != null) {
+            @Override
+            public void onResponse(int code, Map<String, List<String>> headers, String response) {
+
+                System.out.println(response);
+
+                if (code != 200) {
+
+                    throw new RuntimeException("Response code : " + code);
+                }
+
+                ZarinPalData data = Json.getObject(response, ZarinPalData.class);
+
+                if (data != null) {
 
                     transaction.gateway = "ZarinPal";
-                    transaction.paymentLink = "https://www.zarinpal.com/pg/StartPay/" + response.Authority + "/ZarinGate";
+                    transaction.paymentLink = "https://www.zarinpal.com/pg/StartPay/" + data.Authority + "/ZarinGate";
                     transaction.arbitraryData = new HashMap<>();
-                    transaction.arbitraryData.put(FIELD_ZARINPAL_AUTHORITY, response.Authority);
+                    transaction.arbitraryData.put(FIELD_ZARINPAL_AUTHORITY, data.Authority);
                 }
             }
         });

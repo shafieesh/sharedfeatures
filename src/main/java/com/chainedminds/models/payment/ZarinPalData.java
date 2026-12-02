@@ -4,10 +4,17 @@ public class ZarinPalData {
 
     public int Status;
     public String Authority;
-    public String MerchantID;
-    public String Description;
-    public String Email;
-    public String Mobile;
-    public String CallbackURL;
-    public int Amount;
+
+    public String merchant_id;
+    public Integer amount;
+    public String callback_url;
+    public String description;
+    public MetaData metadata;
+
+    public static class MetaData {
+
+        public String order_id;
+        public String mobile;
+        public String email;
+    }
 }
