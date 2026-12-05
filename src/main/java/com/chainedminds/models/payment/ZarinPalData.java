@@ -4,7 +4,7 @@ public class ZarinPalData {
 
     public ZarinPalData data;
 
-    public Integer status;
+    public Integer code;
     public String authority;
 
     public String merchant_id;

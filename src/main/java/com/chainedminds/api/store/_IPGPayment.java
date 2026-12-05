@@ -618,7 +618,7 @@ public class _IPGPayment {
 
                 if (data != null && data.data != null) {
 
-                    verified.set(data.data.status == 100 || data.data.status == 101);
+                    verified.set(data.data.code == 100 || data.data.code == 101);
                 }
             }
         });
