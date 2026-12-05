@@ -749,6 +749,28 @@ public class _IPGPayment {
         return payment.id;
     }
 
+    public static boolean updateGateway(Connection connection, int id, String gateway, String gatewayTxID, String gatewayData) {
+
+        String statement = "UPDATE " + _Config.TABLE_PURCHASES_IPG + " SET " +
+                FIELD_GATEWAY + " = ?, " + FIELD_GATEWAY_TX_ID + " = ?, " +
+                FIELD_GATEWAY_DATA + " = ? WHERE " + FIELD_ID + " = ?";
+
+        List<Object> parameters = new ArrayList<>();
+        parameters.add(gateway);
+        parameters.add(gatewayTxID);
+        parameters.add(gatewayData);
+        parameters.add(id);
+
+        if (connection != null) {
+
+            return _R.get().database.update(connection, TAG, statement, parameters, null);
+
+        } else {
+
+            return _R.get().database.update(TAG, statement, parameters, null);
+        }
+    }
+
     public static boolean updateState(Connection connection, int id, String state) {
 
         String statement = "UPDATE " + _Config.TABLE_PURCHASES_IPG + " SET " +
