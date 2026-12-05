@@ -512,7 +512,9 @@ public class _IPGPayment {
         return paymentVerification.get();
     }*/
 
-    public static _IPGPayment.Item generateZarinPalLink(String merchantID, _IPGPayment.Item payment) {
+    public static boolean generateZarinPalLink(String merchantID, _IPGPayment.Item payment) {
+
+        AtomicBoolean waSuccessful = new AtomicBoolean(false);
 
         String url = "https://payment.zarinpal.com/pg/v4/payment/request.json";
 
@@ -561,16 +563,18 @@ public class _IPGPayment {
                     payment.gatewayTxID = data.data.authority;
                     payment.paymentLink = "https://payment.zarinpal.com/pg/StartPay/" + data.data.authority;
                     payment.creationTime = System.currentTimeMillis();
+
+                    waSuccessful.set(true);
                 }
             }
         });
 
-        return payment;
+        return waSuccessful.get();
     }
 
-    public boolean verifyZarinPalPayment(String merchantID, Item payment) {
+    public static Boolean verifyZarinPalPayment(String merchantID, Item payment) {
 
-        AtomicBoolean verified = new AtomicBoolean(false);
+        AtomicReference<Boolean> verified = new AtomicReference<>();
 
         String url = "https://payment.zarinpal.com/pg/v4/payment/verify.json";
 
@@ -622,7 +626,7 @@ public class _IPGPayment {
         return verified.get();
     }
 
-    public List<Item> getAllByUserID(int userID) {
+    public static List<Item> getAllByUserID(int userID) {
 
         String statement = "SELECT * FROM " + _Config.TABLE_PURCHASES_IPG + " WHERE " + FIELD_USER_ID + " = ?";
 
@@ -632,7 +636,7 @@ public class _IPGPayment {
         return getALL(statement, parameters);
     }
 
-    public List<Item> getAllByOrderID(int orderID) {
+    public static List<Item> getAllByOrderID(int orderID) {
 
         String statement = "SELECT * FROM " + _Config.TABLE_PURCHASES_IPG + " WHERE " + FIELD_ORDER_ID + " = ?";
 
@@ -642,7 +646,7 @@ public class _IPGPayment {
         return getALL(statement, parameters);
     }
 
-    public List<Item> getALL(String statement, List<Object> parameters) {
+    public static List<Item> getALL(String statement, List<Object> parameters) {
 
         List<Item> payments = new ArrayList<>();
 
@@ -662,7 +666,7 @@ public class _IPGPayment {
         return payments;
     }
 
-    public Item getByGatewayTxID(String gateway, String gatewayTxID) {
+    public static Item getByGatewayTxID(String gateway, String gatewayTxID) {
 
         String statement = "SELECT * FROM " + _Config.TABLE_PURCHASES_IPG +
                 " WHERE " + FIELD_GATEWAY + " = ? AND " + FIELD_GATEWAY_TX_ID + " = ?";
@@ -674,7 +678,7 @@ public class _IPGPayment {
         return get(statement, parameters);
     }
 
-    public Item getByID(int id) {
+    public static Item getByID(int id) {
 
         String statement = "SELECT * FROM " + _Config.TABLE_PURCHASES_IPG + " WHERE " + FIELD_ID + " = ?";
 
@@ -684,7 +688,7 @@ public class _IPGPayment {
         return get(statement, parameters);
     }
 
-    public Item get(String statement, List<Object> parameters) {
+    public static Item get(String statement, List<Object> parameters) {
 
         AtomicReference<Item> payment = new AtomicReference<>();
 
@@ -704,7 +708,7 @@ public class _IPGPayment {
         return payment.get();
     }
 
-    public int add(Item payment) {
+    public static int add(Item payment) {
 
         payment.id = _Codes.NOT_FOUND;
 
@@ -745,7 +749,7 @@ public class _IPGPayment {
         return payment.id;
     }
 
-    public boolean updateState(Connection connection, int id, String state) {
+    public static boolean updateState(Connection connection, int id, String state) {
 
         String statement = "UPDATE " + _Config.TABLE_PURCHASES_IPG + " SET " +
                 FIELD_STATE + " = ?, " + FIELD_COMPLETION_TIME + " = NOW() WHERE " + FIELD_ID + " = ?";
@@ -764,7 +768,7 @@ public class _IPGPayment {
         }
     }
 
-    private Item readPayment(ResultSet resultSet) throws Exception {
+    private static Item readPayment(ResultSet resultSet) throws Exception {
 
         Item item = new Item();
         item.id = resultSet.getInt(FIELD_ID);
