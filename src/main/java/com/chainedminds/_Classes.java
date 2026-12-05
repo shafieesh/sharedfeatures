@@ -8,7 +8,6 @@ import com.chainedminds.models.account._AccountData;
 import com.chainedminds.models.notification._MessageData;
 import com.chainedminds.models.notification._NotificationData;
 import com.chainedminds.models.payment._IABTransactionData;
-import com.chainedminds.models.payment._IPGTransactionData;
 import com.chainedminds.utilities._Log;
 
 public class _Classes {
@@ -26,7 +25,6 @@ public class _Classes {
     public Class<? extends _AccountData> accountClass;
     public Class<? extends _FileData> fileClass;
     public Class<? extends _IABTransactionData> iabTransactionClass;
-    public Class<? extends _IPGTransactionData> ipgTransactionClass;
     public Class<? extends _ProductData> productClass;
     public Class<? extends _MessageData> messageClass;
     public Class<? extends _NotificationData> notificationClass;

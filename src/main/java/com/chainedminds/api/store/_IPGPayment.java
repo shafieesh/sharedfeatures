@@ -1,16 +1,10 @@
 package com.chainedminds.api.store;
 
-import com.chainedminds._Classes;
 import com.chainedminds._Codes;
 import com.chainedminds._Config;
 import com.chainedminds._R;
 import com.chainedminds.api._API;
-import com.chainedminds.models._ProductData;
-import com.chainedminds.models.payment.PasargadData;
 import com.chainedminds.models.payment.ZarinPalData;
-import com.chainedminds.models.payment._IPGTransactionData;
-import com.chainedminds.utilities.DynamicConfig;
-import com.chainedminds.utilities.Utilities;
 import com.chainedminds.utilities.database.QueryCallback;
 import com.chainedminds.utilities.json.Json;
 import okhttp3.MediaType;
@@ -20,44 +14,26 @@ import okhttp3.RequestBody;
 import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.Timestamp;
-import java.util.HashMap;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
-public class _IPGPayment<IPGTransactionData extends _IPGTransactionData,
-        ProductData extends _ProductData> extends _Payment<ProductData> {
+public class _IPGPayment {
 
     private static final String TAG = _IPGPayment.class.getSimpleName();
 
-    private static final Map<String, String> ACCESS_TOKENS_MAP = new HashMap<>();
-
-    //-------------------------------------------------------------//
-
-    public static final String ZARINPAL_SERVICES_LINK = "https://www.zarinpal.com/pg/services/WebGate/service";
-    public static final String ZARINPAL_METHOD_PAYMENT_REQUEST = "PaymentRequest";
-    public static final String ZARINPAL_METHOD_PAYMENT_VERIFICATION = "PaymentVerification";
-    public static final String ZARINPAL_METHODS_XMLNS = "http://zarinpal.com/";
-
-    //-------------------------------------------------------------//
-
     public static final String FIELD_ID = "ID";
-    public static final String FIELD_USER_ID = "UserID";
-    public static final String FIELD_APP_NAME = "AppName";
-    public static final String FIELD_MARKET = "Market";
-    public static final String FIELD_SKU = "SKU";
-    public static final String FIELD_GATEWAY = "Gateway";
     public static final String FIELD_ORDER_ID = "OrderID";
-    public static final String FIELD_REFERENCE_ID = "ReferenceID";
-    public static final String FIELD_TRANSACTION_ID = "TransactionID";
-    public static final String FIELD_PAYLOAD = "Payload";
-    public static final String FIELD_STATE = "State";
-    public static final String FIELD_DATETIME = "DateTime";
+    public static final String FIELD_USER_ID = "UserID";
+    public static final String FIELD_GATEWAY = "Gateway";
+    public static final String FIELD_GATEWAY_TX_ID = "GatewayTxID";
+    public static final String FIELD_GATEWAY_DATA = "GatewayData";
     public static final String FIELD_AMOUNT = "Amount";
-
-    public static final String FIELD_ZARINPAL_AUTHORITY = "Authority";
+    public static final String FIELD_STATE = "State";
+    public static final String FIELD_CREATION_TIME = "CreationTIme";
+    public static final String FIELD_COMPLETION_TIME = "CompletionTime";
 
     public static final String FIELD_PASARGAD_INVOICE_NUMBER = "InvoiceNumber";
     public static final String FIELD_PASARGAD_INVOICE_DATE = "InvoiceDate";
@@ -87,36 +63,36 @@ public class _IPGPayment<IPGTransactionData extends _IPGTransactionData,
 
         int price = (int) originalProduct.price;
 
-        BaseIPGTransactionData transaction = BaseClasses.construct(
+        BaseIPGTransactionData payment = BaseClasses.construct(
                 BaseClasses.getInstance().ipgTransactionClass);
 
-        transaction.orderID = System.currentTimeMillis() + "";
-        transaction.userID = userID;
-        transaction.appName = appName;
-        transaction.market = market;
-        transaction.sku = sku;
-        transaction.amount = price;
-        transaction.redirectAddress = "https://payment.fandoghapps.com/verify/" + transaction.orderID + "/";
+        payment.orderID = System.currentTimeMillis() + "";
+        payment.userID = userID;
+        payment.appName = appName;
+        payment.market = market;
+        payment.sku = sku;
+        payment.amount = price;
+        payment.redirectAddress = "https://payment.fandoghapps.com/verify/" + payment.orderID + "/";
 
         if ("CafeGame".equals(appName)) {
 
-            transaction.redirectAddress = "https://payment.fandoghapps.com/verify/" + transaction.orderID + "/";
+            payment.redirectAddress = "https://payment.fandoghapps.com/verify/" + payment.orderID + "/";
         }
 
         if ("SymoTeb".equals(appName)) {
 
-            transaction.redirectAddress = "https://payment.symoteb.ir/verify/" + transaction.orderID + "/";
+            payment.redirectAddress = "https://payment.symoteb.ir/verify/" + payment.orderID + "/";
         }
 
-        transaction = generatePaymentLink(appName, transaction);
+        payment = generatePaymentLink(appName, payment);
 
-        if (transaction.gateway != null) {
+        if (payment.gateway != null) {
 
-            boolean wasSuccessful = addTransaction(transaction);
+            boolean wasSuccessful = addTransaction(payment);
 
             if (wasSuccessful) {
 
-                data.ipgTransaction = transaction;
+                data.ipgTransaction = payment;
                 data.response = BaseCodes.RESPONSE_OK;
             }
         }
@@ -124,7 +100,7 @@ public class _IPGPayment<IPGTransactionData extends _IPGTransactionData,
         return data;
     }
 
-    public _IPGTransactionData prepareOrderPayment(IPGTransactionData ipgTransaction) {
+    public _IPGTransactionData prepareOrderPayment(Item ipgTransaction) {
 
         if (ipgTransaction == null || ipgTransaction.price == 0) {
 
@@ -137,41 +113,41 @@ public class _IPGPayment<IPGTransactionData extends _IPGTransactionData,
         String sku = ipgTransaction.sku;
         int price = (int) ipgTransaction.price;
 
-        _IPGTransactionData transaction = _Classes.construct(
+        _IPGTransactionData payment = _Classes.construct(
                 _Classes.getInstance().ipgTransactionClass);
 
-        transaction.orderID = System.currentTimeMillis() + "";
-        transaction.userID = userID;
-        transaction.appName = appName;
-        transaction.market = market;
-        transaction.sku = sku;
-        transaction.amount = price;
-        transaction.redirectAddress = "https://payment.fandoghapps.com/verify/" + transaction.orderID + "/";
+        payment.orderID = System.currentTimeMillis() + "";
+        payment.userID = userID;
+        payment.appName = appName;
+        payment.market = market;
+        payment.sku = sku;
+        payment.amount = price;
+        payment.redirectAddress = "https://payment.fandoghapps.com/verify/" + payment.orderID + "/";
 
         if ("CafeGame".equals(appName)) {
 
-            transaction.redirectAddress = "https://payment.fandoghapps.com/verify/" + transaction.orderID + "/";
+            payment.redirectAddress = "https://payment.fandoghapps.com/verify/" + payment.orderID + "/";
         }
 
         if ("VRCT".equals(appName)) {
 
-            transaction.redirectAddress = "https://payment.vrct.ir/verifyorders/" + transaction.orderID + "/";
+            payment.redirectAddress = "https://payment.vrct.ir/verifyorders/" + payment.orderID + "/";
         }
 
         if ("SymoTeb".equals(appName)) {
 
-            transaction.redirectAddress = "https://payment.symoteb.ir/verify/" + transaction.orderID + "/";
+            payment.redirectAddress = "https://payment.symoteb.ir/verify/" + payment.orderID + "/";
         }
 
-        transaction = generatePaymentLink(appName, transaction);
+        payment = generatePaymentLink(appName, payment);
 
-        if (transaction.gateway != null) {
+        if (payment.gateway != null) {
 
-            boolean wasSuccessful = addTransaction(transaction);
+            boolean wasSuccessful = addTransaction(payment);
 
             if (wasSuccessful) {
 
-                return transaction;
+                return payment;
             }
         }
 
@@ -197,44 +173,44 @@ public class _IPGPayment<IPGTransactionData extends _IPGTransactionData,
 
         System.out.println("GETTING ORDER ID : " + orderID);
 
-        IPGTransactionData transaction = getTransaction(orderID);
+        Item payment = getTransaction(orderID);
 
-        if (transaction == null) {
+        if (payment == null) {
 
-            data.message = "The transaction id was not found";
+            data.message = "The payment id was not found";
             return data;
         }
 
-        if (transaction.arbitraryData == null) {
+        if (payment.arbitraryData == null) {
 
-            transaction.arbitraryData = new HashMap<>();
+            payment.arbitraryData = new HashMap<>();
         }
 
-        transaction.arbitraryData.putAll(arbitraryData);
+        payment.arbitraryData.putAll(arbitraryData);
 
-        System.out.println("VERIFYING TRANSACTION : " + JsonHelper.getString(transaction));
+        System.out.println("VERIFYING TRANSACTION : " + JsonHelper.getString(payment));
 
         boolean verified = false;
 
-        String gateway = transaction.gateway;
+        String gateway = payment.gateway;
 
         switch (gateway) {
 
             case "Pasargad":
 
-                verified = verifyPasargadPayment(transaction);
+                verified = verifyPasargadPayment(payment);
                 break;
 
             case "ZarinPal":
 
-                verified = verifyZarinPalPayment(transaction);
+                verified = verifyZarinPalPayment(payment);
                 break;
         }
 
         if (verified) {
 
-            String market = transaction.market;
-            String sku = transaction.sku;
+            String market = payment.market;
+            String sku = payment.sku;
 
             ProductData originalProduct = (ProductData) BaseResources.getInstance()
                     .productManager.getProduct(market, sku);
@@ -246,15 +222,15 @@ public class _IPGPayment<IPGTransactionData extends _IPGTransactionData,
 
             Connection connection = BaseConnectionManagerOld.getConnection(BaseConnectionManagerOld.MANUAL_COMMIT);
 
-            boolean wasSuccessful = onConsuming(connection, transaction, originalProduct);
+            boolean wasSuccessful = onConsuming(connection, payment, originalProduct);
 
-            wasSuccessful &= updatePurchaseState(connection, transaction.id, PURCHASE_STATE_APPLIED);
+            wasSuccessful &= updatePurchaseState(connection, payment.id, PURCHASE_STATE_APPLIED);
 
             if (wasSuccessful) {
 
                 BaseConnectionManagerOld.commit(connection);
 
-                transaction.state = PURCHASE_STATE_APPLIED;
+                payment.state = PURCHASE_STATE_APPLIED;
 
             } else {
 
@@ -265,10 +241,10 @@ public class _IPGPayment<IPGTransactionData extends _IPGTransactionData,
 
             if (wasSuccessful) {
 
-                onConsumeFinished(transaction, originalProduct);
+                onConsumeFinished(payment, originalProduct);
             }
             data.response = BaseCodes.RESPONSE_OK;
-            data.message = "The transaction needs to be updated";
+            data.message = "The payment needs to be updated";
 
         } else {
 
@@ -299,55 +275,55 @@ public class _IPGPayment<IPGTransactionData extends _IPGTransactionData,
 
         System.out.println("GETTING ORDER ID : " + orderID);
 
-        IPGTransactionData transaction = getTransaction(orderID);
+        Item payment = getTransaction(orderID);
 
-        if (transaction == null) {
+        if (payment == null) {
 
-            data.message = "The transaction id was not found";
+            data.message = "The payment id was not found";
             return data;
         }
 
-        if (transaction.arbitraryData == null) {
+        if (payment.arbitraryData == null) {
 
-            transaction.arbitraryData = new HashMap<>();
+            payment.arbitraryData = new HashMap<>();
         }
 
-        transaction.arbitraryData.putAll(arbitraryData);
+        payment.arbitraryData.putAll(arbitraryData);
 
-        System.out.println("VERIFYING TRANSACTION : " + JsonHelper.getString(transaction));
+        System.out.println("VERIFYING TRANSACTION : " + JsonHelper.getString(payment));
 
         boolean verified = false;
 
-        String gateway = transaction.gateway;
+        String gateway = payment.gateway;
 
         switch (gateway) {
 
             case "Pasargad":
 
-                verified = verifyPasargadPayment(transaction);
+                verified = verifyPasargadPayment(payment);
                 break;
 
             case "ZarinPal":
 
-                verified = verifyZarinPalPayment(transaction);
+                verified = verifyZarinPalPayment(payment);
                 break;
         }
 
         if (verified) {
 
-            String sku = transaction.sku;
+            String sku = payment.sku;
 
             Connection connection = ConnectionManager.getConnection(ConnectionManager.MANUAL_COMMIT);
 
             boolean wasSuccessful = VRStoreManager.applyPurchasedOrder(connection, sku);
 
-            wasSuccessful &= updatePurchaseState(connection, transaction.id, PURCHASE_STATE_APPLIED);
+            wasSuccessful &= updatePurchaseState(connection, payment.id, PURCHASE_STATE_APPLIED);
 
             if (wasSuccessful) {
 
                 ConnectionManager.commit(connection);
 
-                transaction.state = PURCHASE_STATE_APPLIED;
+                payment.state = PURCHASE_STATE_APPLIED;
 
             } else {
 
@@ -357,7 +333,7 @@ public class _IPGPayment<IPGTransactionData extends _IPGTransactionData,
             ConnectionManager.close(connection);
 
             data.response = BaseCodes.RESPONSE_OK;
-            data.message = "The transaction needs to be updated";
+            data.message = "The payment needs to be updated";
 
         } else {
 
@@ -369,43 +345,76 @@ public class _IPGPayment<IPGTransactionData extends _IPGTransactionData,
         return data;
     }*/
 
-    public boolean verifyZarinPalPayment(IPGTransactionData transaction) {
+    /*public Item generatePasargadPaymentLink(Item payment) {
 
-        String url = "https://www.zarinpal.com/pg/rest/WebGate/PaymentVerification.json";
+        AtomicReference<String> signedRequest = new AtomicReference<>();
 
-        ZarinPalData zarinPal = new ZarinPalData();
-        zarinPal.merchant_id = DynamicConfig.getMap("ZarinPal-MerchantID", transaction.appName);
-        zarinPal.authority = transaction.arbitraryData.get("Authority");
-        zarinPal.amount = transaction.amount;
+        String getSignUrl = "https://pep.shaparak.ir/Api/v1/Payment/GetSign";
 
-        String jsonRequest = Json.getString(zarinPal);
+        Map<String, String> getSignHeaders = new HashMap<>();
+        getSignHeaders.put("Pk", "<RSAKeyValue><Modulus>vROIrT3FQzkz15zXhMRTznSEd3HB+rXzI+sszyQE2pWXZ5rQVGNWGSCmgup/DD2n+y4Vj3nPHR/kBfSrU0IxFPLlieqs6YRsxfT+6aoh+byLGOHVthvg8qFo6PEEo0KlF4qMc+hw6JtFWUqLLYqcXZyN21hKRU8s3I85oQ7UIJU=</Modulus><Exponent>AQAB</Exponent><P>4N65paLGbxRR6Uzx+q0g4E+SszOz7wz1eP3wKdlO4HQM4EByglvwysG8edpFqCe/EgA5bt4oDyShbhgBfMVYUw==</P><Q>10BMXgjVlllrCSyTur7Z4SCTAIQeBIG548Sl6lIgLNW2GB4vAx53TBhdiUCSuIuddP4/xgVwTip52wfAUZ1mdw==</Q><DP>i/0794iZHge5YpL7RYJIKDyBaDw0tQoNOzBjNbpJ52N3rJeSceMIyUDIs9cVbDSqN2uaVZHJwHueX6pkKqe0bw==</DP><DQ>GcGl4bKo7B6zAhwFaVkg9SFStcMZXGyxc6G6QLmnA/Zmnagu8+6XU9Guj5fcdpyuMKujsexArfnDLwRUbO+qrQ==</DQ><InverseQ>vWrZmf65jeAHXYkWI80Mf0CdMIuxvCVG7bJOwncL/CPTbseMP07mlH2ts4eGuTMkCAUkW7xHS76pGcOLaB9Y8A==</InverseQ><D>EPPTaVUEfsZ+M3LIkAraSMSBrAPzFHuD1VCcr+XW2ZJYBN4Il8hgS9h1lX9Y7MwKZ6b2H+sX+tCFLVOGmOxyYfr/GYx4vW4Jh9FGDHRAbSAuhmc4HuDOn2FkWEGc5+VwzuBcY2SkHVnCE+Zf2ALt9T7toCr0ZcU50L5sS2wHvnE=</D></RSAKeyValue>");
 
-        System.out.println("Request : " + jsonRequest);
+        PasargadData paymentData = new PasargadData();
+        paymentData.InvoiceNumber = "" + System.currentTimeMillis();
+        paymentData.Amount = payment.amount * 10;
+        paymentData.RedirectAddress = payment.redirectAddress;
 
-        AtomicBoolean verified = new AtomicBoolean(false);
+        String jsonPaymentData = Json.getString(paymentData);
 
-        Map<String, String> headers = new HashMap<>();
-        headers.put("Content-Type", "application/json");
+        //System.out.println(jsonPaymentData);
 
-        Utilities.openConnection(url, headers, "POST", jsonRequest, (responseCode, receivedMessage) -> {
+        Utilities.openConnection(getSignUrl, getSignHeaders, "POST",
+                jsonPaymentData, (responseCode, receivedMessage) -> {
 
-            System.out.println("Response : " + responseCode + " : " + receivedMessage);
+                    //System.out.println(responseCode + " : " + receivedMessage);
 
-            if (responseCode == 200) {
+                    if (responseCode == 200) {
 
-                ZarinPalData response = Json.getObject(receivedMessage, ZarinPalData.class);
+                        PasargadData signResponse = Json.getObject(receivedMessage, PasargadData.class);
 
-                if (response != null) {
+                        if (signResponse != null && signResponse.IsSuccess) {
 
-                    verified.set(response.Status == 100 || response.Status == 101);
-                }
-            }
-        });
+                            signedRequest.set(signResponse.Sign);
+                        }
+                    }
+                });
 
-        return verified.get();
+        if (signedRequest.get() == null) {
+
+            return payment;
+        }
+
+        AtomicReference<String> paymentToken = new AtomicReference<>();
+
+        String getTokenUrl = "https://pep.shaparak.ir/Api/v1/Payment/GetToken";
+
+        Map<String, String> getTokenHeaders = new HashMap<>();
+        getTokenHeaders.put("Sign", signedRequest.get());
+
+        Utilities.openConnection(getTokenUrl, getTokenHeaders, "POST",
+                jsonPaymentData, (responseCode, receivedMessage) -> {
+
+                    //System.out.println(responseCode + " : " + receivedMessage);
+
+                    if (responseCode == 200) {
+
+                        PasargadData tokenResponse = Json.getObject(receivedMessage, PasargadData.class);
+
+                        if (tokenResponse != null && tokenResponse.IsSuccess) {
+
+                            payment.gateway = "Pasargad";
+                            payment.paymentLink = "https://pep.shaparak.ir/payment.aspx?n=" + tokenResponse.Token;
+                            payment.arbitraryData = new HashMap<>();
+                            payment.arbitraryData.put(FIELD_PASARGAD_INVOICE_NUMBER, paymentData.InvoiceNumber);
+                            payment.arbitraryData.put(FIELD_PASARGAD_INVOICE_DATE, paymentData.InvoiceDate);
+                        }
+                    }
+                });
+
+        return payment;
     }
 
-    public boolean verifyPasargadPayment(IPGTransactionData transaction) {
+    public boolean verifyPasargadPayment(Item payment) {
 
         System.out.println("START VERIFYING WITH PASARGAD");
 
@@ -414,7 +423,7 @@ public class _IPGPayment<IPGTransactionData extends _IPGTransactionData,
         String getTransactionResultUrl = "https://pep.shaparak.ir/Api/v1/Payment/CheckTransactionResult";
 
         PasargadData paymentData = new PasargadData();
-        paymentData.TransactionReferenceID = transaction.arbitraryData.get("tref");
+        paymentData.TransactionReferenceID = payment.arbitraryData.get("tref");
 
         String jsonPaymentData = Json.getString(paymentData);
 
@@ -449,9 +458,9 @@ public class _IPGPayment<IPGTransactionData extends _IPGTransactionData,
         Map<String, String> getSignHeaders = new HashMap<>();
         getSignHeaders.put("Pk", "<RSAKeyValue><Modulus>vROIrT3FQzkz15zXhMRTznSEd3HB+rXzI+sszyQE2pWXZ5rQVGNWGSCmgup/DD2n+y4Vj3nPHR/kBfSrU0IxFPLlieqs6YRsxfT+6aoh+byLGOHVthvg8qFo6PEEo0KlF4qMc+hw6JtFWUqLLYqcXZyN21hKRU8s3I85oQ7UIJU=</Modulus><Exponent>AQAB</Exponent><P>4N65paLGbxRR6Uzx+q0g4E+SszOz7wz1eP3wKdlO4HQM4EByglvwysG8edpFqCe/EgA5bt4oDyShbhgBfMVYUw==</P><Q>10BMXgjVlllrCSyTur7Z4SCTAIQeBIG548Sl6lIgLNW2GB4vAx53TBhdiUCSuIuddP4/xgVwTip52wfAUZ1mdw==</Q><DP>i/0794iZHge5YpL7RYJIKDyBaDw0tQoNOzBjNbpJ52N3rJeSceMIyUDIs9cVbDSqN2uaVZHJwHueX6pkKqe0bw==</DP><DQ>GcGl4bKo7B6zAhwFaVkg9SFStcMZXGyxc6G6QLmnA/Zmnagu8+6XU9Guj5fcdpyuMKujsexArfnDLwRUbO+qrQ==</DQ><InverseQ>vWrZmf65jeAHXYkWI80Mf0CdMIuxvCVG7bJOwncL/CPTbseMP07mlH2ts4eGuTMkCAUkW7xHS76pGcOLaB9Y8A==</InverseQ><D>EPPTaVUEfsZ+M3LIkAraSMSBrAPzFHuD1VCcr+XW2ZJYBN4Il8hgS9h1lX9Y7MwKZ6b2H+sX+tCFLVOGmOxyYfr/GYx4vW4Jh9FGDHRAbSAuhmc4HuDOn2FkWEGc5+VwzuBcY2SkHVnCE+Zf2ALt9T7toCr0ZcU50L5sS2wHvnE=</D></RSAKeyValue>");
 
-        paymentData.InvoiceNumber = transaction.arbitraryData.get(FIELD_PASARGAD_INVOICE_NUMBER);
-        paymentData.InvoiceDate = transaction.arbitraryData.get(FIELD_PASARGAD_INVOICE_DATE);
-        paymentData.Amount = transaction.amount;
+        paymentData.InvoiceNumber = payment.arbitraryData.get(FIELD_PASARGAD_INVOICE_NUMBER);
+        paymentData.InvoiceDate = payment.arbitraryData.get(FIELD_PASARGAD_INVOICE_DATE);
+        paymentData.Amount = payment.amount;
 
         jsonPaymentData = Json.getString(paymentData);
 
@@ -501,115 +510,17 @@ public class _IPGPayment<IPGTransactionData extends _IPGTransactionData,
         });
 
         return paymentVerification.get();
-    }
-
-    /*public _IPGTransactionData generatePaymentLink(String appName, _IPGTransactionData transaction) {
-
-        if ("CafeGame".equals(appName)) {
-
-            if (transaction.gateway == null) {
-
-                transaction = generateZarinPalPaymentLink(transaction);
-            }
-        }
-
-        if ("VRCT".equals(appName)) {
-
-            if (transaction.gateway == null) {
-
-                transaction = generateZarinPalPaymentLink(transaction);
-            }
-        }
-
-        if ("SymoTeb".equals(appName)) {
-
-            if (transaction.gateway == null) {
-
-                transaction = generatePasargadPaymentLink(transaction);
-            }
-        }
-
-        return transaction;
     }*/
 
-    public _IPGTransactionData generatePasargadPaymentLink(_IPGTransactionData transaction) {
-
-        AtomicReference<String> signedRequest = new AtomicReference<>();
-
-        String getSignUrl = "https://pep.shaparak.ir/Api/v1/Payment/GetSign";
-
-        Map<String, String> getSignHeaders = new HashMap<>();
-        getSignHeaders.put("Pk", "<RSAKeyValue><Modulus>vROIrT3FQzkz15zXhMRTznSEd3HB+rXzI+sszyQE2pWXZ5rQVGNWGSCmgup/DD2n+y4Vj3nPHR/kBfSrU0IxFPLlieqs6YRsxfT+6aoh+byLGOHVthvg8qFo6PEEo0KlF4qMc+hw6JtFWUqLLYqcXZyN21hKRU8s3I85oQ7UIJU=</Modulus><Exponent>AQAB</Exponent><P>4N65paLGbxRR6Uzx+q0g4E+SszOz7wz1eP3wKdlO4HQM4EByglvwysG8edpFqCe/EgA5bt4oDyShbhgBfMVYUw==</P><Q>10BMXgjVlllrCSyTur7Z4SCTAIQeBIG548Sl6lIgLNW2GB4vAx53TBhdiUCSuIuddP4/xgVwTip52wfAUZ1mdw==</Q><DP>i/0794iZHge5YpL7RYJIKDyBaDw0tQoNOzBjNbpJ52N3rJeSceMIyUDIs9cVbDSqN2uaVZHJwHueX6pkKqe0bw==</DP><DQ>GcGl4bKo7B6zAhwFaVkg9SFStcMZXGyxc6G6QLmnA/Zmnagu8+6XU9Guj5fcdpyuMKujsexArfnDLwRUbO+qrQ==</DQ><InverseQ>vWrZmf65jeAHXYkWI80Mf0CdMIuxvCVG7bJOwncL/CPTbseMP07mlH2ts4eGuTMkCAUkW7xHS76pGcOLaB9Y8A==</InverseQ><D>EPPTaVUEfsZ+M3LIkAraSMSBrAPzFHuD1VCcr+XW2ZJYBN4Il8hgS9h1lX9Y7MwKZ6b2H+sX+tCFLVOGmOxyYfr/GYx4vW4Jh9FGDHRAbSAuhmc4HuDOn2FkWEGc5+VwzuBcY2SkHVnCE+Zf2ALt9T7toCr0ZcU50L5sS2wHvnE=</D></RSAKeyValue>");
-
-        PasargadData paymentData = new PasargadData();
-        paymentData.InvoiceNumber = "" + System.currentTimeMillis();
-        paymentData.Amount = transaction.amount * 10;
-        paymentData.RedirectAddress = transaction.redirectAddress;
-
-        String jsonPaymentData = Json.getString(paymentData);
-
-        //System.out.println(jsonPaymentData);
-
-        Utilities.openConnection(getSignUrl, getSignHeaders, "POST",
-                jsonPaymentData, (responseCode, receivedMessage) -> {
-
-                    //System.out.println(responseCode + " : " + receivedMessage);
-
-                    if (responseCode == 200) {
-
-                        PasargadData signResponse = Json.getObject(receivedMessage, PasargadData.class);
-
-                        if (signResponse != null && signResponse.IsSuccess) {
-
-                            signedRequest.set(signResponse.Sign);
-                        }
-                    }
-                });
-
-        if (signedRequest.get() == null) {
-
-            return transaction;
-        }
-
-        AtomicReference<String> paymentToken = new AtomicReference<>();
-
-        String getTokenUrl = "https://pep.shaparak.ir/Api/v1/Payment/GetToken";
-
-        Map<String, String> getTokenHeaders = new HashMap<>();
-        getTokenHeaders.put("Sign", signedRequest.get());
-
-        Utilities.openConnection(getTokenUrl, getTokenHeaders, "POST",
-                jsonPaymentData, (responseCode, receivedMessage) -> {
-
-                    //System.out.println(responseCode + " : " + receivedMessage);
-
-                    if (responseCode == 200) {
-
-                        PasargadData tokenResponse = Json.getObject(receivedMessage, PasargadData.class);
-
-                        if (tokenResponse != null && tokenResponse.IsSuccess) {
-
-                            transaction.gateway = "Pasargad";
-                            transaction.paymentLink = "https://pep.shaparak.ir/payment.aspx?n=" + tokenResponse.Token;
-                            transaction.arbitraryData = new HashMap<>();
-                            transaction.arbitraryData.put(FIELD_PASARGAD_INVOICE_NUMBER, paymentData.InvoiceNumber);
-                            transaction.arbitraryData.put(FIELD_PASARGAD_INVOICE_DATE, paymentData.InvoiceDate);
-                        }
-                    }
-                });
-
-        return transaction;
-    }
-
-    public static _IPGTransactionData generateZarinPalPaymentLink(String merchantID,  Integer amount, String redirectAddress, _IPGTransactionData transaction) {
+    public static _IPGPayment.Item generateZarinPalLink(String merchantID, _IPGPayment.Item payment) {
 
         String url = "https://payment.zarinpal.com/pg/v4/payment/request.json";
 
         ZarinPalData zarinPal = new ZarinPalData();
         zarinPal.merchant_id = merchantID;
-        zarinPal.amount = amount;
-        zarinPal.description = "خرید درون برنامه\u200Cای";
-        zarinPal.callback_url = redirectAddress;
+        zarinPal.amount = Integer.parseInt(payment.amount);
+        zarinPal.description = "خرید سفارش " + payment.orderID;
+        zarinPal.callback_url = payment.redirectAddress;
 
         String requestJson = Json.getString(zarinPal);
 
@@ -629,7 +540,7 @@ public class _IPGPayment<IPGTransactionData extends _IPGTransactionData,
             @Override
             public void onError(String error, String message) {
 
-                System.err.println(error + " : " + message);
+                System.err.println("generateZarinPalPaymentLink " + error + " : " + message);
             }
 
             @Override
@@ -644,107 +555,138 @@ public class _IPGPayment<IPGTransactionData extends _IPGTransactionData,
 
                 ZarinPalData data = Json.getObject(response, ZarinPalData.class);
 
-                if (data != null) {
+                if (data != null && data.data != null) {
 
-                    transaction.gateway = "ZarinPal";
-                    transaction.paymentLink = "https://payment.zarinpal.com/pg/StartPay/" + data.data.authority;
-                    transaction.arbitraryData = new HashMap<>();
-                    transaction.arbitraryData.put(FIELD_ZARINPAL_AUTHORITY, data.data.authority);
+                    payment.gateway = "ZarinPal";
+                    payment.gatewayTxID = data.data.authority;
+                    payment.paymentLink = "https://payment.zarinpal.com/pg/StartPay/" + data.data.authority;
+                    payment.creationTime = System.currentTimeMillis();
                 }
             }
         });
 
-        return transaction;
+        return payment;
     }
 
-    public boolean addTransaction(_IPGTransactionData transaction) {
+    public boolean verifyZarinPalPayment(String merchantID, Item payment) {
 
-        int userID = transaction.userID;
-        String appName = transaction.appName;
-        String market = transaction.market;
-        String sku = transaction.sku;
-        int amount = transaction.amount;
+        AtomicBoolean verified = new AtomicBoolean(false);
 
-        String orderID = transaction.orderID;
-        String gateway = transaction.gateway;
+        String url = "https://payment.zarinpal.com/pg/v4/payment/verify.json";
 
-        int transactionID = addArbitraryData(gateway, transaction.arbitraryData);
+        ZarinPalData zarinPal = new ZarinPalData();
+        zarinPal.merchant_id = merchantID;
+        zarinPal.authority = payment.gatewayTxID;
+        zarinPal.amount = Integer.parseInt(payment.amount);
 
-        if (transactionID == _Codes.NOT_FOUND) {
+        String requestJson = Json.getString(zarinPal);
 
-            return false;
-        }
+        MediaType mediaType = MediaType.parse("application/json; charset=utf-8");
 
-        String statement = "INSERT INTO " + _Config.TABLE_PURCHASES_IPG + " (" +
-                FIELD_ORDER_ID + ", " + FIELD_GATEWAY + ", " + FIELD_TRANSACTION_ID + ", " +
-                FIELD_USER_ID + ", " + FIELD_APP_NAME + ", " + FIELD_MARKET + ", " +
-                FIELD_SKU + ", " + FIELD_AMOUNT + ") VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+        RequestBody requestBody = RequestBody.create(requestJson, mediaType);
 
-        Map<Integer, Object> parameters = new HashMap<>();
+        System.out.println("Request : " + requestJson);
 
-        parameters.put(1, orderID);
-        parameters.put(2, gateway);
-        parameters.put(3, transactionID);
-        parameters.put(4, userID);
-        parameters.put(5, appName);
-        parameters.put(6, market);
-        parameters.put(7, sku);
-        parameters.put(8, amount);
+        Request.Builder builder = new Request.Builder();
+        builder.addHeader("content-type", "application/json");
+        builder.addHeader("accept", "application/json");
+        builder.url(url);
+        builder.post(requestBody);
 
-        return _R.get().database.insert(TAG, statement, parameters, null);
-    }
+        _API.instance().call(builder, false, new _API.ApiCallback() {
+            @Override
+            public void onError(String error, String message) {
 
-    public int addArbitraryData(String gateway, Map<String, String> arbitraryData) {
+                System.err.println("verifyZarinPalPayment " + error + " : " + message);
+            }
 
-        AtomicInteger arbitraryID = new AtomicInteger(_Codes.NOT_FOUND);
+            @Override
+            public void onResponse(int code, Map<String, List<String>> headers, String response) {
 
-        String table = "";
-        String fields = "";
-        String values = "";
-        Map<Integer, Object> parameters = new HashMap<>();
+                System.out.println(response);
 
-        switch (gateway) {
+                if (code != 200) {
 
-            case "Pasargad":
+                    throw new RuntimeException("Response code : " + code);
+                }
 
-                table = _Config.TABLE_PURCHASES_IPG_PASARGAD;
-                fields = FIELD_PASARGAD_INVOICE_NUMBER + ", " + FIELD_PASARGAD_INVOICE_DATE;
-                values = "?, ?";
-                parameters.put(1, arbitraryData.get(FIELD_PASARGAD_INVOICE_NUMBER));
-                parameters.put(2, arbitraryData.get(FIELD_PASARGAD_INVOICE_DATE));
-                break;
+                ZarinPalData data = Json.getObject(response, ZarinPalData.class);
 
-            case "ZarinPal":
+                if (data != null && data.data != null) {
 
-                table = _Config.TABLE_PURCHASES_IPG_ZARINPAL;
-                fields = FIELD_ZARINPAL_AUTHORITY;
-                values = "?";
-                parameters.put(1, arbitraryData.get(FIELD_ZARINPAL_AUTHORITY));
-                break;
-        }
-
-        String statement = "INSERT INTO " + table + " (" + fields + ") VALUES (" + values + ")";
-
-        _R.get().database.insert(TAG, statement, parameters, (wasSuccessful, generatedID, error) -> {
-
-            if (wasSuccessful) {
-
-                arbitraryID.set(generatedID);
+                    verified.set(data.status == 100 || data.status == 101);
+                }
             }
         });
 
-        return arbitraryID.get();
+        return verified.get();
     }
 
-    public IPGTransactionData getTransaction(String orderID) {
+    public List<Item> getAllByUserID(int userID) {
 
-        AtomicReference<IPGTransactionData> ipgTransactionHolder = new AtomicReference<>();
+        String statement = "SELECT * FROM " + _Config.TABLE_PURCHASES_IPG + " WHERE " + FIELD_USER_ID + " = ?";
 
-        Map<Integer, Object> parameters = new HashMap<>();
+        List<Object> parameters = new ArrayList<>();
+        parameters.add(userID);
 
-        String statement = "SELECT * FROM " + _Config.TABLE_NAME_PURCHASES_IPG + " WHERE " + FIELD_ORDER_ID + " = ?";
+        return getALL(statement, parameters);
+    }
 
-        parameters.put(1, orderID);
+    public List<Item> getAllByOrderID(int orderID) {
+
+        String statement = "SELECT * FROM " + _Config.TABLE_PURCHASES_IPG + " WHERE " + FIELD_ORDER_ID + " = ?";
+
+        List<Object> parameters = new ArrayList<>();
+        parameters.add(orderID);
+
+        return getALL(statement, parameters);
+    }
+
+    public List<Item> getALL(String statement, List<Object> parameters) {
+
+        List<Item> payments = new ArrayList<>();
+
+        _R.get().database.query(TAG, statement, parameters, new QueryCallback() {
+            @Override
+            public void fetch(ResultSet resultSet) throws Exception {
+
+                while (resultSet.next()) {
+
+                    Item item = readPayment(resultSet);
+
+                    payments.add(item);
+                }
+            }
+        });
+
+        return payments;
+    }
+
+    public Item getByGatewayTxID(String gateway, String gatewayTxID) {
+
+        String statement = "SELECT * FROM " + _Config.TABLE_PURCHASES_IPG +
+                " WHERE " + FIELD_GATEWAY + " = ? AND " + FIELD_GATEWAY_TX_ID + " = ?";
+
+        List<Object> parameters = new ArrayList<>();
+        parameters.add(gateway);
+        parameters.add(gatewayTxID);
+
+        return get(statement, parameters);
+    }
+
+    public Item getByID(int id) {
+
+        String statement = "SELECT * FROM " + _Config.TABLE_PURCHASES_IPG + " WHERE " + FIELD_ID + " = ?";
+
+        List<Object> parameters = new ArrayList<>();
+        parameters.add(id);
+
+        return get(statement, parameters);
+    }
+
+    public Item get(String statement, List<Object> parameters) {
+
+        AtomicReference<Item> payment = new AtomicReference<>();
 
         _R.get().database.query(TAG, statement, parameters, new QueryCallback() {
             @Override
@@ -752,160 +694,112 @@ public class _IPGPayment<IPGTransactionData extends _IPGTransactionData,
 
                 if (resultSet.next()) {
 
-                    IPGTransactionData ipgTransaction = readTransaction(resultSet);
+                    Item item = readPayment(resultSet);
 
-                    ipgTransactionHolder.set(ipgTransaction);
+                    payment.set(item);
                 }
             }
         });
 
-        if (ipgTransactionHolder.get() != null) {
+        return payment.get();
+    }
 
-            int transactionID = ipgTransactionHolder.get().id;
-            String gateway = ipgTransactionHolder.get().gateway;
-            String table = "";
+    public int add(Item payment) {
 
-            switch (gateway) {
+        payment.id = _Codes.NOT_FOUND;
 
-                case "Pasargad":
+        if (payment.state == null) {
 
-                    table = _Config.TABLE_PURCHASES_IPG_PASARGAD;
-                    break;
+            payment.state = "New";
+        }
+        if (payment.creationTime == null) {
 
-                case "ZarinPal":
+            payment.creationTime = System.currentTimeMillis();
+        }
 
-                    table = _Config.TABLE_PURCHASES_IPG_ZARINPAL;
-                    break;
-            }
+        String statement = "INSERT " + _Config.TABLE_PURCHASES_IPG + " (" +
+                FIELD_ORDER_ID + ", " + FIELD_USER_ID + ", " + FIELD_GATEWAY + ", " +
+                FIELD_GATEWAY_TX_ID + ", " + FIELD_GATEWAY_DATA + ", " +
+                FIELD_AMOUNT + ", " + FIELD_CREATION_TIME  + ", " +
+                FIELD_COMPLETION_TIME + ") VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
 
-            statement = "SELECT * FROM " + table + " WHERE " + FIELD_ID + " = ?";
+        List<Object> parameters = new ArrayList<>();
+        parameters.add(payment.orderID);
+        parameters.add(payment.userID);
+        parameters.add(payment.gateway);
+        parameters.add(payment.gatewayTxID);
+        parameters.add(payment.gatewayData);
+        parameters.add(payment.amount);
+        parameters.add(new Timestamp(payment.creationTime));
+        parameters.add(payment.completionTime != null ? new Timestamp(payment.completionTime) : null);
 
-            parameters.put(1, transactionID);
+        _R.get().database.insert(TAG, statement, parameters,
+                (wasSuccessful, generatedID, error) -> {
 
-            _R.get().database.query(TAG, statement, parameters, new QueryCallback() {
-                @Override
-                public void fetch(ResultSet resultSet) throws Exception {
+                    if (wasSuccessful) {
 
-                    if (resultSet.next()) {
-
-                        ipgTransactionHolder.get().arbitraryData = readArbitraryTransaction(gateway, resultSet);
+                        payment.id = generatedID;
                     }
-                }
-            });
-        }
+                });
 
-        return ipgTransactionHolder.get();
+        return payment.id;
     }
 
-    public IPGTransactionData getTransaction(String gateway, Map<String, String> arbitraryData) {
+    public boolean updateState(Connection connection, int id, String state) {
 
-        AtomicReference<IPGTransactionData> ipgTransactionHolder = new AtomicReference<>();
+        String statement = "UPDATE " + _Config.TABLE_PURCHASES_IPG + " SET " +
+                FIELD_STATE + " = ?, " + FIELD_COMPLETION_TIME + " = NOW() WHERE " + FIELD_ID + " = ?";
 
-        String table = "";
-        String condition = "";
-        Map<Integer, Object> parameters = new HashMap<>();
-
-        switch (gateway) {
-
-            case "Pasargad":
-
-                table = _Config.TABLE_PURCHASES_IPG_PASARGAD;
-                condition = FIELD_PASARGAD_INVOICE_NUMBER + " = ? AND " + FIELD_PASARGAD_INVOICE_DATE + " = ?";
-                parameters.put(1, arbitraryData.get(FIELD_PASARGAD_INVOICE_NUMBER));
-                parameters.put(2, arbitraryData.get(FIELD_PASARGAD_INVOICE_DATE));
-                break;
-
-            case "ZarinPal":
-
-                table = _Config.TABLE_PURCHASES_IPG_ZARINPAL;
-                condition = FIELD_ZARINPAL_AUTHORITY + " = ?";
-                parameters.put(1, arbitraryData.get(FIELD_ZARINPAL_AUTHORITY));
-                break;
-        }
-
-        String statement = "SELECT * FROM " + _Config.TABLE_NAME_PURCHASES_IPG + " AS T1" +
-                " JOIN " + table + " AS T2 ON T1." + FIELD_TRANSACTION_ID + " = T2." + FIELD_ID +
-                " WHERE " + condition;
-
-        _R.get().database.query(TAG, statement, parameters, new QueryCallback() {
-            @Override
-            public void fetch(ResultSet resultSet) throws Exception {
-
-                if (resultSet.next()) {
-
-                    IPGTransactionData ipgTransaction = readTransaction(resultSet);
-
-                    ipgTransactionHolder.set(ipgTransaction);
-                }
-            }
-        });
-
-        return ipgTransactionHolder.get();
-    }
-
-    public boolean updatePurchaseState(Connection connection, int id, int state) {
-
-        String updateStatement = "UPDATE " + _Config.TABLE_PURCHASES_IPG_PRODUCTS +
-                " SET " + FIELD_STATE + " = ? WHERE " + FIELD_ID + " = ?";
-
-        Map<Integer, Object> parameters = new HashMap<>();
-
-        parameters.put(1, state);
-        parameters.put(2, id);
+        List<Object> parameters = new ArrayList<>();
+        parameters.add(state);
+        parameters.add(id);
 
         if (connection != null) {
 
-            return _R.get().database.update(connection, TAG, updateStatement, parameters, null);
+            return _R.get().database.update(connection, TAG, statement, parameters, null);
 
         } else {
 
-            return _R.get().database.update(TAG, updateStatement, parameters, null);
+            return _R.get().database.update(TAG, statement, parameters, null);
         }
     }
 
-    private IPGTransactionData readTransaction(ResultSet resultSet) throws Exception {
+    private Item readPayment(ResultSet resultSet) throws Exception {
 
-        IPGTransactionData ipgTransaction = (IPGTransactionData) _Classes
-                .construct(_Classes.getInstance().ipgTransactionClass);
+        Item item = new Item();
+        item.id = resultSet.getInt(FIELD_ID);
+        item.orderID = resultSet.getInt(FIELD_ORDER_ID);
+        item.userID = resultSet.getInt(FIELD_USER_ID);
+        item.gateway = resultSet.getString(FIELD_GATEWAY);
+        item.gatewayTxID = resultSet.getString(FIELD_GATEWAY_TX_ID);
+        item.gatewayData = resultSet.getString(FIELD_GATEWAY_DATA);
+        item.amount = resultSet.getString(FIELD_AMOUNT);
+        item.state = resultSet.getString(FIELD_STATE);
+        item.creationTime = resultSet.getTimestamp(FIELD_CREATION_TIME).getTime();
 
-        ipgTransaction.id = resultSet.getInt(FIELD_ID);
-        ipgTransaction.gateway = resultSet.getString(FIELD_GATEWAY);
-        ipgTransaction.transactionID = resultSet.getString(FIELD_TRANSACTION_ID);
-        ipgTransaction.userID = resultSet.getInt(FIELD_USER_ID);
-        ipgTransaction.appName = resultSet.getString(FIELD_APP_NAME);
-        ipgTransaction.market = resultSet.getString(FIELD_MARKET);
-        ipgTransaction.sku = resultSet.getString(FIELD_SKU);
-        ipgTransaction.amount = resultSet.getInt(FIELD_AMOUNT);
-        ipgTransaction.state = resultSet.getInt(FIELD_STATE);
+        Timestamp completionTime = resultSet.getTimestamp(FIELD_COMPLETION_TIME);
 
-        Timestamp purchaseDate = resultSet.getTimestamp(FIELD_DATETIME);
+        if (completionTime != null) {
 
-        if (purchaseDate != null) {
-
-            ipgTransaction.purchaseDate = purchaseDate.getTime();
+            item.completionTime = completionTime.getTime();
         }
 
-        return ipgTransaction;
+        return item;
     }
 
-    private Map<String, String> readArbitraryTransaction(String gateway, ResultSet resultSet) throws Exception {
+    public static class Item {
 
-        Map<String, String> arbitraryData = new HashMap<>();
-
-        switch (gateway) {
-
-            case "Pasargad":
-
-                arbitraryData.put(FIELD_PASARGAD_INVOICE_NUMBER, resultSet.getString(FIELD_PASARGAD_INVOICE_NUMBER));
-                arbitraryData.put(FIELD_PASARGAD_INVOICE_DATE, resultSet.getString(FIELD_PASARGAD_INVOICE_DATE));
-                break;
-
-            case "ZarinPal":
-
-                arbitraryData.put(FIELD_ZARINPAL_AUTHORITY, resultSet.getString(FIELD_ZARINPAL_AUTHORITY));
-                break;
-        }
-
-        return arbitraryData;
+        public Integer id;
+        public Integer orderID;
+        public Integer userID;
+        public String gateway;
+        public String gatewayTxID;
+        public String gatewayData;
+        public String amount;
+        public String state;
+        public Long creationTime;
+        public Long completionTime;
+        public String paymentLink;
+        public String redirectAddress;
     }
 }

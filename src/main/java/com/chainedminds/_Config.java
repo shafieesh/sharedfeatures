@@ -157,26 +157,14 @@ public class _Config {
     public static String TABLE_NAME_ACCOUNTS_TITLES_PENDING = "accounts_titles_pending";
     public static String TABLE_ACCOUNTS_TITLES_PENDING;
     //----------------------------------------------------------------------------------------------------------------//
-    public static String TABLE_NAME_PURCHASES_IAB_PRODUCTS = "purchases_iab_products";
+    public static String TABLE_NAME_PURCHASES_IAB_PRODUCTS = "payments_iab_products";
     public static String TABLE_PURCHASES_IAB_PRODUCTS;
     //----------------------------------
-    public static String TABLE_NAME_PURCHASES_IAB_SUBSCRIPTIONS = "purchases_iab_subscriptions";
+    public static String TABLE_NAME_PURCHASES_IAB_SUBSCRIPTIONS = "payments_iab_subscriptions";
     public static String TABLE_PURCHASES_IAB_SUBSCRIPTIONS;
     //----------------------------------
-    public static String TABLE_NAME_PURCHASES_IPG = "purchases_ipg";
+    public static String TABLE_NAME_PURCHASES_IPG = "payments_ipg";
     public static String TABLE_PURCHASES_IPG;
-    //----------------------------------
-    public static String TABLE_NAME_PURCHASES_IPG_PRODUCTS = "purchases_ipg_products";
-    public static String TABLE_PURCHASES_IPG_PRODUCTS;
-    //----------------------------------
-    public static String TABLE_NAME_PURCHASES_IPG_PASARGAD = "purchases_ipg_pasargad";
-    public static String TABLE_PURCHASES_IPG_PASARGAD;
-    //----------------------------------
-    public static String TABLE_NAME_PURCHASES_IPG_ZARINPAL = "purchases_ipg_zarinpal";
-    public static String TABLE_PURCHASES_IPG_ZARINPAL;
-    //----------------------------------
-    public static String TABLE_NAME_PURCHASES_IPG_SUBSCRIPTIONS = "purchases_ipg_subscriptions";
-    public static String TABLE_PURCHASES_IPG_SUBSCRIPTIONS;
     //----------------------------------------------------------------------------------------------------------------//
     public static String TABLE_NAME_LOG_REQUESTS = "log_requests";
     public static String TABLE_LOG_REQUESTS;
@@ -324,10 +312,6 @@ public class _Config {
         TABLE_PURCHASES_IAB_PRODUCTS = DATABASE_NAME + "." + TABLE_NAME_PURCHASES_IAB_PRODUCTS;
         TABLE_PURCHASES_IAB_SUBSCRIPTIONS = DATABASE_NAME + "." + TABLE_NAME_PURCHASES_IAB_SUBSCRIPTIONS;
         TABLE_PURCHASES_IPG = DATABASE_NAME + "." + TABLE_NAME_PURCHASES_IPG;
-        TABLE_PURCHASES_IPG_PRODUCTS = DATABASE_NAME + "." + TABLE_NAME_PURCHASES_IPG_PRODUCTS;
-        TABLE_PURCHASES_IPG_PASARGAD = DATABASE_NAME + "." + TABLE_NAME_PURCHASES_IPG_PASARGAD;
-        TABLE_PURCHASES_IPG_ZARINPAL = DATABASE_NAME + "." + TABLE_NAME_PURCHASES_IPG_ZARINPAL;
-        TABLE_PURCHASES_IPG_SUBSCRIPTIONS = DATABASE_NAME + "." + TABLE_NAME_PURCHASES_IPG_SUBSCRIPTIONS;
         TABLE_ACCOUNTS_TITLES_PENDING = DATABASE_NAME + "." + TABLE_NAME_ACCOUNTS_TITLES_PENDING;
         TABLE_TASKS = DATABASE_NAME + "." + TABLE_NAME_TASKS;
         TABLE_DEVICES_PROPERTIES = DATABASE_NAME + "." + TABLE_NAME_DEVICES_PROPERTIES;

@@ -10,12 +10,9 @@ import com.chainedminds.api.account._Profile;
 import com.chainedminds.api.store.*;
 import com.chainedminds.models._ProductData;
 import com.chainedminds.models.payment._IABTransactionData;
-import com.chainedminds.models.payment._IPGTransactionData;
 import com.chainedminds.utilities._File;
 import com.chainedminds.utilities.database._DBConnection;
 import com.chainedminds.utilities.database._Database;
-
-import java.util.logging.FileHandler;
 
 public class _R<
         DBConnection extends _DBConnection,
@@ -28,11 +25,10 @@ public class _R<
         AccountActivity extends _AccountActivity,
         File extends _File,
         IABPayment extends _IABPayment<? extends _IABTransactionData, ? extends _ProductData>,
-        IPGPayment extends _IPGPayment<? extends _IPGTransactionData, ? extends _ProductData>,
         IABProductPurchase extends _IABProductPurchase<? extends _IABTransactionData>,
-        IPGProductPurchase extends _IPGProductPurchase<? extends _IPGTransactionData>,
+        IPGProductPurchase extends _IPGProductPurchase,
         IABSubscriptionPurchase extends _IABSubscriptionPurchase<? extends _IABTransactionData>,
-        IPGSubscriptionPurchase extends _IPGSubscriptionPurchase<? extends _IPGTransactionData>,
+        IPGSubscriptionPurchase extends _IPGSubscriptionPurchase,
         Product extends _Product<? extends _ProductData>,
         BlackList extends _BlackList> {
 
@@ -47,11 +43,10 @@ public class _R<
             ? extends _AccountActivity,
             ? extends _File,
             ? extends _IABPayment<?, ?>,
-            ? extends _IPGPayment<?, ?>,
             ? extends _IABProductPurchase<?>,
-            ? extends _IPGProductPurchase<?>,
+            ? extends _IPGProductPurchase,
             ? extends _IABSubscriptionPurchase<?>,
-            ? extends _IPGSubscriptionPurchase<?>,
+            ? extends _IPGSubscriptionPurchase,
             ? extends _Product<?>,
             ? extends _BlackList
             > INSTANCE = new _R<>();
@@ -67,21 +62,20 @@ public class _R<
             AccountActivity extends _AccountActivity,
             File extends _File,
             IABPayment extends _IABPayment<? extends _IABTransactionData, ? extends _ProductData>,
-            IPGPayment extends _IPGPayment<? extends _IPGTransactionData, ? extends _ProductData>,
             IABProductPurchase extends _IABProductPurchase<? extends _IABTransactionData>,
-            IPGProductPurchase extends _IPGProductPurchase<? extends _IPGTransactionData>,
+            IPGProductPurchase extends _IPGProductPurchase,
             IABSubscriptionPurchase extends _IABSubscriptionPurchase<? extends _IABTransactionData>,
-            IPGSubscriptionPurchase extends _IPGSubscriptionPurchase<? extends _IPGTransactionData>,
+            IPGSubscriptionPurchase extends _IPGSubscriptionPurchase,
             Product extends _Product<? extends _ProductData>,
             BlackList extends _BlackList> _R<
             DBConnection, Database, RequestHandler, FileHandler, Profile, Account, AccountSession,
-            AccountActivity, File, IABPayment, IPGPayment, IABProductPurchase, IPGProductPurchase,
+            AccountActivity, File, IABPayment, IABProductPurchase, IPGProductPurchase,
             IABSubscriptionPurchase, IPGSubscriptionPurchase, Product, BlackList
             > get() {
 
         return (_R<
                 DBConnection, Database, RequestHandler, FileHandler, Profile, Account, AccountSession,
-                AccountActivity, File, IABPayment, IPGPayment, IABProductPurchase,
+                AccountActivity, File, IABPayment, IABProductPurchase,
                 IPGProductPurchase, IABSubscriptionPurchase, IPGSubscriptionPurchase, Product, BlackList
                 >) INSTANCE;
     }
@@ -96,7 +90,6 @@ public class _R<
     public AccountActivity accountActivity;
     public File file;
     public IABPayment iabPayment;
-    public IPGPayment ipgPayment;
     public IABProductPurchase iabProductPurchase;
     public IPGProductPurchase ipgProductPurchase;
     public IABSubscriptionPurchase iabSubscriptionPurchase;

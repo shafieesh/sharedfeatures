@@ -2,14 +2,13 @@ package com.chainedminds.api.store;
 
 import com.chainedminds._Config;
 import com.chainedminds._R;
-import com.chainedminds.models.payment._IPGTransactionData;
 
 import java.sql.Connection;
 import java.sql.Timestamp;
 import java.util.HashMap;
 import java.util.Map;
 
-public class _IPGSubscriptionPurchase<IPGTransactionData extends _IPGTransactionData> {
+public class _IPGSubscriptionPurchase {
 
     private static final String TAG = _IPGSubscriptionPurchase.class.getSimpleName();
 
@@ -255,7 +254,7 @@ public class _IPGSubscriptionPurchase<IPGTransactionData extends _IPGTransaction
 
         System.out.println("UPDATING " + id + " : " + new Timestamp(purchaseDate) + " - " + new Timestamp(expirationDate));
 
-        String updateStatement = "UPDATE " + _Config.TABLE_PURCHASES_IPG_SUBSCRIPTIONS +
+        String updateStatement = "UPDATE " + _Config.TABLE_PURCHASES_IPG +
                 " SET " + FIELD_STATE + " = ?, " + FIELD_PURCHASE_DATE + " = ?, " +
                 FIELD_EXPIRATION_DATE + " = ? WHERE " + FIELD_ID + " = ?";
 
@@ -278,7 +277,7 @@ public class _IPGSubscriptionPurchase<IPGTransactionData extends _IPGTransaction
 
     public boolean updateExpirationDate(int id, long expirationDate) {
 
-        String updateStatement = "UPDATE " + _Config.TABLE_PURCHASES_IPG_SUBSCRIPTIONS +
+        String updateStatement = "UPDATE " + _Config.TABLE_PURCHASES_IPG +
                 " SET " + FIELD_EXPIRATION_DATE + " = ? WHERE " + FIELD_ID + " = ?";
 
         Map<Integer, Object> parameters = new HashMap<>();

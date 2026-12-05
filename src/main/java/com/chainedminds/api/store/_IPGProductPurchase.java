@@ -1,8 +1,6 @@
 package com.chainedminds.api.store;
 
-import com.chainedminds.models.payment._IPGTransactionData;
-
-public class _IPGProductPurchase<IPGTransactionData extends _IPGTransactionData> {
+public class _IPGProductPurchase {
 
     private static final String TAG = _IPGProductPurchase.class.getSimpleName();
 

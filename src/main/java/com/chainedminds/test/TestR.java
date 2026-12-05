@@ -15,7 +15,6 @@ import com.chainedminds.models.account._AccountData;
 import com.chainedminds.models.notification._MessageData;
 import com.chainedminds.models.notification._NotificationData;
 import com.chainedminds.models.payment._IABTransactionData;
-import com.chainedminds.models.payment._IPGTransactionData;
 import com.chainedminds.utilities._File;
 import com.chainedminds.utilities.database._DBConnection;
 import com.chainedminds.utilities.database._Database;
@@ -33,11 +32,10 @@ public class TestR extends _R<
         _AccountActivity,
         _File,
         _IABPayment<_IABTransactionData, _ProductData>,
-        _IPGPayment<_IPGTransactionData, _ProductData>,
         _IABProductPurchase<_IABTransactionData>,
-        _IPGProductPurchase<_IPGTransactionData>,
+        _IPGProductPurchase,
         _IABSubscriptionPurchase<_IABTransactionData>,
-        _IPGSubscriptionPurchase<_IPGTransactionData>,
+        _IPGSubscriptionPurchase,
         _Product<_ProductData>,
         _BlackList> {
 
@@ -52,11 +50,10 @@ public class TestR extends _R<
             _AccountActivity,
             _File,
             _IABPayment<_IABTransactionData, _ProductData>,
-            _IPGPayment<_IPGTransactionData, _ProductData>,
             _IABProductPurchase<_IABTransactionData>,
-            _IPGProductPurchase<_IPGTransactionData>,
+            _IPGProductPurchase,
             _IABSubscriptionPurchase<_IABTransactionData>,
-            _IPGSubscriptionPurchase<_IPGTransactionData>,
+            _IPGSubscriptionPurchase,
             _Product<_ProductData>,
             _BlackList> get() {
 
@@ -68,11 +65,10 @@ public class TestR extends _R<
         _R<_DBConnection, _Database, TestRequestHandler, TestFileHandler,
                 _Profile, _Account, _AccountSession, _AccountActivity,
                 _File, _IABPayment<_IABTransactionData, _ProductData>,
-                _IPGPayment<_IPGTransactionData, _ProductData>,
                 _IABProductPurchase<_IABTransactionData>,
-                _IPGProductPurchase<_IPGTransactionData>,
+                _IPGProductPurchase,
                 _IABSubscriptionPurchase<_IABTransactionData>,
-                _IPGSubscriptionPurchase<_IPGTransactionData>,
+                _IPGSubscriptionPurchase,
                 _Product<_ProductData>,
                 _BlackList> resources = _R.get();
 
@@ -110,11 +106,10 @@ public class TestR extends _R<
         resources.accountSession = new _AccountSession();
         resources.file = new _File();
         resources.iabPayment = new _IABPayment<>();
-        resources.ipgPayment = new _IPGPayment<>();
         resources.iabProductPurchase = new _IABProductPurchase<>();
-        resources.ipgProductPurchase = new _IPGProductPurchase<>();
+        resources.ipgProductPurchase = new _IPGProductPurchase();
         resources.iabSubscriptionPurchase = new _IABSubscriptionPurchase<>();
-        resources.ipgSubscriptionPurchase = new _IPGSubscriptionPurchase<>();
+        resources.ipgSubscriptionPurchase = new _IPGSubscriptionPurchase();
         resources.product = new _Product<>();
         resources.blackList = new _BlackList();
 
@@ -123,7 +118,6 @@ public class TestR extends _R<
         classes.accountClass = _AccountData.class;
         classes.fileClass = _FileData.class;
         classes.iabTransactionClass = _IABTransactionData.class;
-        classes.ipgTransactionClass = _IPGTransactionData.class;
         classes.productClass = _ProductData.class;
         classes.messageClass = _MessageData.class;
         classes.notificationClass = _NotificationData.class;
