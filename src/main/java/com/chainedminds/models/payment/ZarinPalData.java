@@ -11,6 +11,7 @@ public class ZarinPalData {
     public Integer amount;
     public String callback_url;
     public String description;
+    public String currency;
     public MetaData metadata;
 
     public static class MetaData {

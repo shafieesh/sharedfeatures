@@ -520,6 +520,7 @@ public class _IPGPayment {
 
         ZarinPalData zarinPal = new ZarinPalData();
         zarinPal.merchant_id = merchantID;
+        zarinPal.currency = "IRT";
         zarinPal.amount = Integer.parseInt(payment.amount);
         zarinPal.description = "خرید سفارش " + payment.orderID;
         zarinPal.callback_url = payment.redirectAddress;
